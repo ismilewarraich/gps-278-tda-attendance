@@ -144,13 +144,11 @@
 <body>
 
 <div class="dashboard-card">
-  <!-- School Header -->
   <div class="header-box">
     <h1>GPS 278/TDA</h1>
     <p>Daily Student Attendance Portal</p>
   </div>
 
-  <!-- Date & Teacher/Class Selection -->
   <div class="field-group" style="margin-bottom: 18px;">
     <label for="attDate">Attendance Date</label>
     <input type="date" id="attDate" />
@@ -172,9 +170,7 @@
     </div>
   </div>
 
-  <!-- Total Students vs Present Students -->
   <div class="row-grid">
-    <!-- Left: Total Students -->
     <div class="stats-panel">
       <h3>Total Students</h3>
       <div class="gender-row">
@@ -189,7 +185,6 @@
       </div>
     </div>
 
-    <!-- Right: Present Students -->
     <div class="stats-panel">
       <h3>Present Students</h3>
       <div class="gender-row">
@@ -225,7 +220,6 @@
   const statusMsg = document.getElementById("statusMsg");
   const attDate = document.getElementById("attDate");
 
-  // Set default date to today (local timezone)
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -238,7 +232,15 @@
 
   async function loadSchoolData() {
     try {
-      const res = await fetch(SCRIPT_URL);
+      const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
       const data = await res.json();
 
       schoolData = Array.isArray(data) ? data : (data.records || []);
@@ -255,7 +257,7 @@
     } catch (error) {
       teacherSelect.innerHTML = '<option value="">Error loading data</option>';
       statusMsg.style.color = "#dc2626";
-      statusMsg.textContent = "Failed to connect to Google Sheet. Check Web App URL.";
+      statusMsg.textContent = `Connection error: ${error.message}`;
     }
   }
 
@@ -389,6 +391,7 @@
     try {
       const response = await fetch(SCRIPT_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -411,7 +414,7 @@
       submitBtn.disabled = false;
       submitBtn.textContent = "Submit Attendance";
       statusMsg.style.color = "#dc2626";
-      statusMsg.textContent = "Error saving attendance. Please try again.";
+      statusMsg.textContent = `Error saving attendance: ${error.message}`;
     }
   });
 
